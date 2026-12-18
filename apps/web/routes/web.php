@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AtividadeController as AdminAtividadeController;
 use App\Http\Controllers\Admin\AutenticacaoController as AdminAutenticacaoController;
+use App\Http\Controllers\Admin\CertificadoController;
 use App\Http\Controllers\Admin\PresencaController as AdminPresencaController;
 use App\Http\Controllers\BuscarProfessorController;
 use App\Http\Controllers\CatalogoInscricaoController;
@@ -55,6 +56,12 @@ Route::prefix('admin')
         });
 
         Route::middleware('auth')->group(function (): void {
+            Route::prefix('certificados')->name('certificados.')->middleware('acesso.modulo:atividades')->group(function (): void {
+                Route::get('/', [CertificadoController::class, 'projetos'])->name('projetos');
+                Route::get('/pessoas', [CertificadoController::class, 'pessoas'])->name('pessoas');
+                Route::get('/projetos/{atividade}', [CertificadoController::class, 'apresentacao'])->whereNumber('atividade')->name('apresentacao');
+                Route::get('/pessoas/{tipo}/{id}', [CertificadoController::class, 'expositor'])->whereIn('tipo', ['aluno', 'professor'])->whereNumber('id')->name('expositor');
+            });
             Route::get('/', fn (Request $request) => redirect()->to(
                 $request->user()->rotaInicialAdministrativa(),
             ))->name('inicio');

@@ -22,6 +22,7 @@
                 <nav aria-label="Navegação administrativa">
                     @if (auth()->user()->podeAcessarModulo('atividades'))
                         <a class="admin__navegacao-link {{ request()->routeIs('admin.atividades.*') ? 'admin__navegacao-link--atual' : '' }}" href="{{ route('admin.atividades.index') }}">Atividades</a>
+                        <a class="admin__navegacao-link {{ request()->routeIs('admin.certificados.*') ? 'admin__navegacao-link--atual' : '' }}" href="{{ route('admin.certificados.projetos') }}">Certificados</a>
                     @endif
                     <a class="admin__navegacao-link {{ request()->routeIs('admin.presencas.*') ? 'admin__navegacao-link--atual' : '' }}" href="{{ route('admin.presencas.index') }}">Controle de presença</a>
                 </nav>
