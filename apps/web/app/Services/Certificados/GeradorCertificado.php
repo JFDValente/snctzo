@@ -72,9 +72,9 @@ class GeradorCertificado
             }
             $y = $nomeExpositor !== null ? $inicioCorpo : $inicioCorpo + ($alturaCorpo - count($linhas) * $tamanho * 1.3) / 2;
             foreach ($linhas as $indiceLinha => $linha) {
-                $x = $nomeExpositor !== null ? 35 : 35 + ($larguraTexto - $metricas->getTextWidth($linha, $fonte, $tamanho)) / 2;
+                $x = 35;
                 $espacos = substr_count($linha, ' ');
-                $espacamento = $nomeExpositor !== null && $indiceLinha < count($linhas) - 1 && $espacos > 0
+                $espacamento = $indiceLinha < count($linhas) - 1 && $espacos > 0
                     ? ($larguraTexto - $metricas->getTextWidth($linha, $fonte, $tamanho)) / $espacos : 0;
                 $canvas->text($x, $y, $linha, $fonte, $tamanho, $roxo, $espacamento);
                 $y += $tamanho * 1.3;
