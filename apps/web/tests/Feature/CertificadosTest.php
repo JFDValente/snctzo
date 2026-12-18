@@ -45,8 +45,8 @@ class CertificadosTest extends TestCase
         $pdf = $this->get(route('admin.certificados.expositor', ['aluno', $aluno->id]))->assertOk();
         $this->assertStringStartsWith('%PDF-', $pdf->getContent());
         $this->get(route('admin.certificados.apresentacao', $atividade))->assertOk()->assertHeader('content-type', 'application/pdf');
-        $this->mock(GeradorCertificado::class)->shouldReceive('gerar')->once()->withArgs(function ($textos) {
-            return count($textos) === 1 && str_contains($textos[0], '5 horas') && str_contains($textos[0], 'José de Teste');
+        $this->mock(GeradorCertificado::class)->shouldReceive('gerar')->once()->withArgs(function ($textos, $nome) {
+            return count($textos) === 1 && str_contains($textos[0], '5 horas') && $nome === 'José de Teste';
         })->andReturn('%PDF-teste');
         $this->get(route('admin.certificados.expositor', ['aluno', $aluno->id]))->assertOk();
         $atividade->alunos()->updateExistingPivot($aluno->id, ['cadastrado_tardiamente' => true]);

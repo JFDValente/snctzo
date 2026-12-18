@@ -63,9 +63,9 @@ class CertificadoController extends Controller
         if ($atividades->isEmpty()) {
             return back()->withErrors(['certificado' => 'Esta pessoa não possui certificado de expositor disponível.']);
         }
-        $textos = $atividades->map(fn ($a) => "Certificamos que {$pessoa->nome} participou como expositor(a) da atividade “{$a->nome}”, apresentada durante a 22ª Semana Nacional de Ciência e Tecnologia na Zona Oeste — SNCTZO, realizada nos dias 20 e 21 de outubro de 2026, no Centro Esportivo Miécimo da Silva (Campo Grande, Rio de Janeiro/RJ), perfazendo a carga horária de ".($a->turnos * 5).' horas.')->all();
+        $textos = $atividades->map(fn ($a) => "participou como expositor(a) da atividade “{$a->nome}”, apresentada durante a 22ª Semana Nacional de Ciência e Tecnologia na Zona Oeste — SNCTZO, realizada nos dias 20 e 21 de outubro de 2026, no Centro Esportivo Miécimo da Silva (Campo Grande, Rio de Janeiro/RJ), perfazendo a carga horária de ".($a->turnos * 5).' horas.')->all();
 
-        return $this->baixar($gerador, $textos, 'certificado-expositor.pdf');
+        return $this->baixar($gerador, $textos, 'certificado-expositor.pdf', $pessoa->nome);
     }
 
     private function atividadesComPresenca(string $tipo, int $id)
@@ -83,10 +83,10 @@ class CertificadoController extends Controller
             ->select('a.id', 'a.nome')->selectRaw('COUNT(*) as turnos')->groupBy('a.id', 'a.nome')->orderBy('a.nome')->orderBy('a.id');
     }
 
-    private function baixar(GeradorCertificado $gerador, array $textos, string $nome)
+    private function baixar(GeradorCertificado $gerador, array $textos, string $nome, ?string $nomeExpositor = null)
     {
         try {
-            $pdf = $gerador->gerar($textos);
+            $pdf = $gerador->gerar($textos, $nomeExpositor);
         } catch (ValidationException $erro) {
             return back()->withErrors($erro->errors());
         }
