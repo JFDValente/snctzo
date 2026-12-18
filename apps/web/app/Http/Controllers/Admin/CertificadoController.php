@@ -9,7 +9,9 @@ use App\Models\Professor;
 use App\Services\Certificados\GeradorCertificado;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class CertificadoController extends Controller
 {
@@ -53,7 +55,10 @@ class CertificadoController extends Controller
         $autoria = $nomes->isEmpty() ? "sob coordenação de {$coordenador}" : 'de autoria de '.$nomes->implode(', ')." e coordenação de {$coordenador}";
         $texto = "Certificamos que o trabalho “{$atividade->nome}”, {$autoria}, foi apresentado durante a 22ª Semana Nacional de Ciência e Tecnologia na Zona Oeste — SNCTZO, realizada nos dias 20 e 21 de outubro de 2026, no Centro Esportivo Miécimo da Silva.";
 
-        return $this->baixar($gerador, [$texto], 'certificado-apresentacao.pdf');
+        $palavras = preg_split('/\s+/u', trim($atividade->nome), -1, PREG_SPLIT_NO_EMPTY);
+        $nomeArquivo = 'cert-apresentacao-'.$this->nomeSeguro(implode(' ', array_slice($palavras, 0, 4))).'.pdf';
+
+        return $this->baixar($gerador, [$texto], $nomeArquivo);
     }
 
     public function expositor(string $tipo, int $id, GeradorCertificado $gerador)
@@ -65,7 +70,9 @@ class CertificadoController extends Controller
         }
         $textos = $atividades->map(fn ($a) => "participou como expositor(a) da atividade “{$a->nome}”, apresentada durante a 22ª Semana Nacional de Ciência e Tecnologia na Zona Oeste — SNCTZO, realizada nos dias 20 e 21 de outubro de 2026, no Centro Esportivo Miécimo da Silva (Campo Grande, Rio de Janeiro/RJ), perfazendo a carga horária de ".($a->turnos * 5).' horas.')->all();
 
-        return $this->baixar($gerador, $textos, 'certificado-expositor.pdf', $pessoa->nome);
+        $nomeArquivo = 'cert-expositor-'.$this->nomeSeguro($pessoa->nome).'.pdf';
+
+        return $this->baixar($gerador, $textos, $nomeArquivo, $pessoa->nome);
     }
 
     private function atividadesComPresenca(string $tipo, int $id)
@@ -91,6 +98,16 @@ class CertificadoController extends Controller
             return back()->withErrors($erro->errors());
         }
 
-        return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="'.$nome.'"', 'Cache-Control' => 'private, no-store']);
+        $alternativo = preg_replace('/[^A-Za-z0-9. -]/', '-', Str::ascii($nome));
+
+        return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => HeaderUtils::makeDisposition('attachment', $nome, $alternativo), 'Cache-Control' => 'private, no-store']);
+    }
+
+    private function nomeSeguro(string $nome): string
+    {
+        $nome = preg_replace('/[\x00-\x1f\x7f\/\\\\<>:"|?*%]+/u', '-', $nome);
+        $nome = trim(preg_replace('/\s+/u', ' ', $nome), ' .-');
+
+        return $nome === '' ? 'sem-nome' : $nome;
     }
 }
